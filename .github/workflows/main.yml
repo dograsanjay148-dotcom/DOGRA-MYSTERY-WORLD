@@ -23,7 +23,7 @@ jobs:
           node-version: '20'
 
       - name: Install Dependencies
-        run: npm install --no-package-lock
+        run: npm install --no-package-lock --legacy-peer-depsdeps
 
       - name: Sync Android
         run: npm run android:sync
