@@ -1,0 +1,6 @@
+{
+  "name": "DOGRA MYSTERY WORLD",
+  "description": "Every Level, A New Mystery! Original 3D puzzle-adventure mobile game created by SK DOGRA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
