@@ -1,41 +1,41 @@
 name: DOGRA MYSTERY WORLD Android Build
 
-on:
-workflow_dispatch:
+"on":
+  workflow_dispatch:
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout Game
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout Game
+        uses: actions/checkout@v4
 
-  - name: Setup Java 17
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '17'
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-  - name: Setup Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: '20'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-  - name: Install Dependencies
-    run: npm install --no-package-lock
+      - name: Install Dependencies
+        run: npm install --no-package-lock
 
-  - name: Sync Android Game
-    run: npm run android:sync
+      - name: Sync Android
+        run: npm run android:sync
 
-  - name: Build Debug APK
-    run: |
-      chmod +x android/gradlew
-      cd android
-      ./gradlew assembleDebug
+      - name: Build Debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug
 
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: DOGRA-MYSTERY-WORLD-APK
-      path: android/app/build/outputs/apk/debug/*.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DOGRA-MYSTERY-WORLD-APK
+          path: android/app/build/outputs/apk/debug/*.apk
