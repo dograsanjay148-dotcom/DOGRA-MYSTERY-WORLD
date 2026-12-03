@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DograMystery" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <style name="Theme.DograMystery.Base" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/dogra_bg</item>
         <item name="android:statusBarColor">@color/dogra_bg</item>
         <item name="android:navigationBarColor">@color/dogra_bg</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
+
+    <style name="Theme.DograMystery" parent="Theme.DograMystery.Base" />
 
     <style name="Theme.DograMystery.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/dogra_bg</item>

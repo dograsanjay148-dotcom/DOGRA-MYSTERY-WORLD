@@ -1,0 +1,54 @@
+name: DOGRA MYSTERY WORLD Play Store Release AAB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  release-aab:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Game
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install --no-package-lock --legacy-peer-deps
+
+      - name: Sync Web Bundle to Android
+        run: npm run android:sync
+
+      - name: Decode Upload Keystore (if configured)
+        if: ${{ secrets.DOGRA_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.DOGRA_KEYSTORE_BASE64 }}" | base64 -d > "${{ runner.temp }}/dogra-upload.jks"
+          echo "DOGRA_KEYSTORE_PATH=${{ runner.temp }}/dogra-upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build Play Store Release AAB
+        env:
+          DOGRA_KEYSTORE_PASSWORD: ${{ secrets.DOGRA_KEYSTORE_PASSWORD }}
+          DOGRA_KEY_ALIAS: ${{ secrets.DOGRA_KEY_ALIAS }}
+          DOGRA_KEY_PASSWORD: ${{ secrets.DOGRA_KEY_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew clean bundleRelease
+
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DOGRA-MYSTERY-WORLD-RELEASE-AAB
+          path: android/app/build/outputs/bundle/release/*.aab
