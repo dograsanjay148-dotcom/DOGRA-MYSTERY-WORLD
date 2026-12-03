@@ -29,6 +29,11 @@ import {
   resetSaveData,
   saveGameData,
 } from './utils/storage';
+import {
+  notifyAndroidGameReady,
+  setAndroidKeepScreenOn,
+  triggerHaptic,
+} from './utils/androidBridge';
 
 const CLIENT_ID_KEY = 'dogra_mystery_client_id';
 
@@ -52,6 +57,28 @@ export default function App() {
   const [activeMission, setActiveMission] = useState<MissionConfig>(ALL_MISSIONS[0]);
   const [lastResult, setLastResult] = useState<MissionResult | null>(null);
   const clientId = useMemo(() => getOrCreateClientId(), []);
+
+  useEffect(() => {
+    notifyAndroidGameReady();
+  }, []);
+
+  useEffect(() => {
+    setAndroidKeepScreenOn(screen === 'gameplay');
+  }, [screen]);
+
+  useEffect(() => {
+    const onAndroidBack = () => {
+      if (screen === 'characters' || screen === 'worlds' || screen === 'rewards' || screen === 'leaderboard' || screen === 'settings') {
+        soundEngine.playClick();
+        setScreen('menu');
+      } else if (screen === 'complete') {
+        soundEngine.playClick();
+        setScreen('menu');
+      }
+    };
+    window.addEventListener('dogra:android-back', onAndroidBack);
+    return () => window.removeEventListener('dogra:android-back', onAndroidBack);
+  }, [screen]);
 
   useEffect(() => {
     soundEngine.setSettings(save.sfxEnabled, save.musicEnabled);
@@ -83,6 +110,7 @@ export default function App() {
 
   const navigate = (target: ScreenId) => {
     soundEngine.playClick();
+    triggerHaptic(14);
     setScreen(target);
   };
 

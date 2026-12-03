@@ -9,6 +9,7 @@ import {
   WorldConfig,
 } from '../types/game';
 import { getDifficultyMultiplier } from '../utils/storage';
+import { triggerHaptic } from '../utils/androidBridge';
 import { animateExplorerCharacter, buildExplorerCharacter, CharacterRig } from './characterBuilder';
 import { createContactShadowTexture, detectSoftwareWebGL } from './proceduralTextures';
 import { buildMissionWorld, BuiltWorld } from './worldBuilder';
@@ -269,6 +270,7 @@ export class DograGameEngine {
     this.energy = Math.max(0, this.energy - 10);
     this.callbacks.onStatIncrement('pulse');
     soundEngine.playPulseScan();
+    triggerHaptic(35);
 
     // Reveal nearby hidden relics
     for (const relic of this.builtWorld.relics) {
@@ -317,6 +319,7 @@ export class DograGameEngine {
         this.score += Math.round(250 * getDifficultyMultiplier(this.difficulty));
         this.callbacks.onStatIncrement('chests');
         soundEngine.playDoorUnlock();
+        triggerHaptic(45);
         this.emitHud();
       }
       return;
@@ -343,6 +346,7 @@ export class DograGameEngine {
     this.score += Math.round(450 * getDifficultyMultiplier(this.difficulty));
     this.shakeTimer = 0.45;
     soundEngine.playDoorUnlock();
+    triggerHaptic(60);
     this.setPaused(false);
     this.emitHud();
   }
@@ -431,6 +435,7 @@ export class DograGameEngine {
     this.invulnTimer = 1.8;
     this.shakeTimer = 0.35;
     soundEngine.playDamage();
+    triggerHaptic(80);
 
     // Knockback
     const dx = this.playerPos.x - knockFromX;

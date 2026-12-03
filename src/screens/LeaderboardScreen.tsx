@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Medal, Star, Trophy, UserCheck } from 'lucide-react';
+import { OFFLINE_LEADERBOARD_SEED } from '../data/offlineLeaderboard';
 import { t } from '../i18n/translations';
 import { Difficulty, LeaderboardEntry, SaveData } from '../types/game';
 import { getTotalStars } from '../utils/storage';
@@ -23,16 +24,34 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
   const [filter, setFilter] = useState<'all' | Difficulty>('all');
   const [nameInput, setNameInput] = useState(save.playerName);
 
+  const buildOfflineEntries = (diffFilter: 'all' | Difficulty): LeaderboardEntry[] => {
+    const playerEntry: LeaderboardEntry = {
+      id: clientId,
+      playerName: save.playerName,
+      score: save.totalScore,
+      stars: getTotalStars(save),
+      missionsCompleted: save.stats.missionsCompleted,
+      outfitId: save.equippedOutfitId,
+      difficulty: save.difficulty,
+      updatedAt: new Date().toISOString(),
+    };
+    const all = [...OFFLINE_LEADERBOARD_SEED, playerEntry];
+    const filtered = diffFilter === 'all' ? all : all.filter((e) => e.difficulty === diffFilter);
+    return filtered.sort((a, b) => b.score - a.score);
+  };
+
   const fetchBoard = async (diffFilter: 'all' | Difficulty) => {
     setLoading(true);
     try {
       const res = await fetch(`/api/leaderboard?difficulty=${diffFilter}`);
       if (res.ok) {
         const data = await res.json();
-        setEntries(Array.isArray(data.entries) ? data.entries : []);
+        setEntries(Array.isArray(data.entries) ? data.entries : buildOfflineEntries(diffFilter));
+      } else {
+        setEntries(buildOfflineEntries(diffFilter));
       }
     } catch {
-      // ignore network error
+      setEntries(buildOfflineEntries(diffFilter));
     } finally {
       setLoading(false);
     }

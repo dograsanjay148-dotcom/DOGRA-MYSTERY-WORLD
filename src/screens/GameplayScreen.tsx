@@ -133,19 +133,23 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     engineRef.current = engine;
     engine.showToast(t(lang, 'hudPulseHint'), 4.0);
 
+    const togglePause = () => {
+      setPaused((p) => {
+        const next = !p;
+        engine.setPaused(next);
+        return next;
+      });
+    };
+
     const onEsc = (e: KeyboardEvent) => {
-      if (e.code === 'Escape') {
-        setPaused((p) => {
-          const next = !p;
-          engine.setPaused(next);
-          return next;
-        });
-      }
+      if (e.code === 'Escape') togglePause();
     };
     window.addEventListener('keydown', onEsc);
+    window.addEventListener('dogra:android-back', togglePause);
 
     return () => {
       window.removeEventListener('keydown', onEsc);
+      window.removeEventListener('dogra:android-back', togglePause);
       soundEngine.stopMusic();
       engine.dispose();
       engineRef.current = null;
